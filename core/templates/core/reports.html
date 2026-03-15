@@ -1,0 +1,64 @@
+{% extends "core/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block nav_reports %}active{% endblock %}
+{% block page_title %}📋 Medical Reports{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-between align-center mb-3">
+  <p class="text-secondary">View and export consultation reports</p>
+  <button class="btn btn-outline" onclick="window.print()">🖨️ Print</button>
+</div>
+
+{% if consultations %}
+  {% for c in consultations %}
+  <div class="report-card">
+    <div class="d-flex justify-between align-center" style="flex-wrap:wrap;gap:0.5rem;">
+      <div>
+        <strong>{{ c.consultation_id }}</strong>
+        <span class="text-secondary" style="margin-left:0.5rem;">{{ c.date|date:"d M Y, h:i A" }}</span>
+      </div>
+      <div class="d-flex gap-1">
+        <span class="badge {% if c.status == 'completed' %}badge-success{% elif c.status == 'in_progress' %}badge-warning{% else %}badge-primary{% endif %}">
+          {{ c.get_status_display }}
+        </span>
+        <a href="{% url 'consultation_detail' c.pk %}" class="btn btn-sm btn-outline">View Details</a>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem;">
+      <div>
+        <small class="text-muted">Patient</small>
+        <p>{{ c.patient.full_name|default:"—" }}</p>
+      </div>
+      <div>
+        <small class="text-muted">Chief Complaint</small>
+        <p>{{ c.chief_complaint|truncatewords:12|default:"—" }}</p>
+      </div>
+    </div>
+
+    {% if c.diagnosis %}
+    <div class="mt-1">
+      <small class="text-muted">Diagnosis:</small>
+      <span>{{ c.diagnosis }}</span>
+    </div>
+    {% endif %}
+
+    {% if c.consultation_summary %}
+    <div class="mt-1">
+      <small class="text-muted">Summary:</small>
+      <p style="font-size:0.88rem;line-height:1.6;color:var(--text-secondary);">{{ c.consultation_summary }}</p>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h3>No reports available</h3>
+    <p>Complete consultations to generate medical reports.</p>
+    <a href="{% url 'consultation' %}" class="btn btn-primary">Start Consultation</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

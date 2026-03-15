@@ -1,0 +1,162 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Billing{% endblock %}
+{% block nav_billing %}active{% endblock %}
+{% block page_title %}💰 Billing & Invoices{% endblock %}
+
+{% block content %}
+<div class="billing-layout">
+  <!-- Invoices List -->
+  <div class="card">
+    <div class="card-header">
+      <h3>📑 All Invoices</h3>
+      <button class="btn btn-sm btn-primary" onclick="document.getElementById('createInvoiceModal').classList.add('show')">+ Create Invoice</button>
+    </div>
+    <div class="card-body" style="padding:0;overflow-x:auto;">
+      {% if invoices %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Invoice</th>
+            <th>Patient</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Payment</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inv in invoices %}
+          <tr data-id="{{ inv.id }}">
+            <td><strong>{{ inv.invoice_id }}</strong></td>
+            <td>{{ inv.patient.full_name }}</td>
+            <td><strong>₹{{ inv.total_amount|floatformat:2 }}</strong></td>
+            <td>
+              <span class="badge {% if inv.status == 'paid' %}badge-success{% elif inv.status == 'pending' %}badge-warning{% else %}badge-danger{% endif %}">
+                {{ inv.get_status_display }}
+              </span>
+            </td>
+            <td>{{ inv.get_payment_method_display }}</td>
+            <td>{{ inv.created_at|date:"d M Y" }}</td>
+            <td>
+              {% if inv.status == 'pending' %}
+              <button class="btn btn-sm btn-success" onclick="markPaid({{ inv.id }})">Mark Paid</button>
+              {% else %}
+              <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">💰</div>
+        <h3>No invoices yet</h3>
+        <p>Complete a consultation to generate invoices.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Invoice Preview / Calculator -->
+  <div class="card">
+    <div class="card-header"><h3>🧮 Invoice Calculator</h3></div>
+    <div class="card-body">
+      <div class="form-group">
+        <label>Consultation Fee (₹)</label>
+        <input type="number" id="calcFee" class="form-control" value="500" oninput="calculateTotal()">
+      </div>
+      <div class="form-group">
+        <label>Medication Charges (₹)</label>
+        <input type="number" id="calcMed" class="form-control" value="0" oninput="calculateTotal()">
+      </div>
+      <div class="form-group">
+        <label>Lab Charges (₹)</label>
+        <input type="number" id="calcLab" class="form-control" value="0" oninput="calculateTotal()">
+      </div>
+      <div class="form-group">
+        <label>Procedure Charges (₹)</label>
+        <input type="number" id="calcProc" class="form-control" value="0" oninput="calculateTotal()">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Discount (₹)</label>
+          <input type="number" id="calcDiscount" class="form-control" value="0" oninput="calculateTotal()">
+        </div>
+        <div class="form-group">
+          <label>Tax Rate (%)</label>
+          <input type="number" id="calcTax" class="form-control" value="18" oninput="calculateTotal()">
+        </div>
+      </div>
+
+      <div class="invoice-total">
+        <div class="invoice-row"><span>Subtotal</span><span id="previewSub">₹500.00</span></div>
+        <div class="invoice-row"><span>Discount</span><span id="previewDisc">−₹0.00</span></div>
+        <div class="invoice-row"><span>Tax (GST)</span><span id="previewTax">₹90.00</span></div>
+        <div class="invoice-row total"><span>Total</span><span id="previewTotal">₹590.00</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Invoice Modal -->
+<div class="modal-overlay" id="createInvoiceModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📄 Create Invoice</h3>
+      <button class="modal-close" onclick="this.closest('.modal-overlay').classList.remove('show')">✕</button>
+    </div>
+    <form id="createInvoiceForm">
+      <div class="form-group">
+        <label>Consultation ID (numeric)</label>
+        <input type="number" name="consultation_id" class="form-control" required placeholder="Enter consultation database ID">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Consultation Fee</label>
+          <input type="number" name="consultation_fee" class="form-control" value="500" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Medication Charges</label>
+          <input type="number" name="medication_charges" class="form-control" value="0" step="0.01">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Lab Charges</label>
+          <input type="number" name="lab_charges" class="form-control" value="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Procedure Charges</label>
+          <input type="number" name="procedure_charges" class="form-control" value="0" step="0.01">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Discount</label>
+          <input type="number" name="discount" class="form-control" value="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select name="payment_method" class="form-control">
+            <option value="cash">Cash</option>
+            <option value="card">Card</option>
+            <option value="upi">UPI</option>
+            <option value="insurance">Insurance</option>
+          </select>
+        </div>
+      </div>
+      <div class="d-flex gap-1 mt-2">
+        <button type="submit" class="btn btn-primary">Create Invoice</button>
+        <button type="button" class="btn btn-outline" onclick="this.closest('.modal-overlay').classList.remove('show')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/billing.js' %}"></script>
+{% endblock %}

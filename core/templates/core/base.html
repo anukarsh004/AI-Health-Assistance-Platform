@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI-Powered Health Assistance Platform — Streamline patient consultations with NLP transcription, smart billing, and AI diagnostics.">
+  <title>{% block title %}MedAssist AI{% endblock %} | Health Platform</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🏥</div>
+        <h2>MedAssist AI</h2>
+        <span>Health Intelligence Platform</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Main</div>
+          <a href="{% url 'dashboard' %}" class="nav-item {% block nav_dashboard %}{% endblock %}">
+            <span class="nav-icon">📊</span> Dashboard
+          </a>
+          <a href="{% url 'patients' %}" class="nav-item {% block nav_patients %}{% endblock %}">
+            <span class="nav-icon">👥</span> Patients
+          </a>
+          <a href="{% url 'consultation' %}" class="nav-item {% block nav_consultation %}{% endblock %}">
+            <span class="nav-icon">🩺</span> Consultation
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Management</div>
+          <a href="{% url 'appointments' %}" class="nav-item {% block nav_appointments %}{% endblock %}">
+            <span class="nav-icon">📅</span> Appointments
+          </a>
+          <a href="{% url 'billing' %}" class="nav-item {% block nav_billing %}{% endblock %}">
+            <span class="nav-icon">💰</span> Billing
+          </a>
+          <a href="{% url 'reports' %}" class="nav-item {% block nav_reports %}{% endblock %}">
+            <span class="nav-icon">📋</span> Reports
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">AI Tools</div>
+          <a href="{% url 'chatbot' %}" class="nav-item {% block nav_chatbot %}{% endblock %}">
+            <span class="nav-icon">🤖</span> AI Chatbot
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar">{{ user.first_name|first|default:"D" }}</div>
+          <div class="user-info">
+            <div class="user-name">Dr. {{ user.get_full_name|default:user.username }}</div>
+            <div class="user-role">Physician</div>
+          </div>
+        </div>
+        <a href="{% url 'logout' %}" class="btn btn-ghost btn-block mt-1" style="justify-content: flex-start;">
+          🚪 Sign Out
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search...">
+          </div>
+        </div>
+      </header>
+
+      <main class="page-content">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
