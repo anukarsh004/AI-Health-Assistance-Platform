@@ -298,27 +298,49 @@ function toggleRecording() {
 
         // The text that was already in the textarea before we started
         const baseText = textarea.value;
-        accumulatedFinalText = '';
+        let processedFinals = '';
 
         rec.onresult = (e) => {
-            let newFinal = '';
+            let currentFinal = '';
             let interim = '';
+            
             // Only process results from resultIndex onward to avoid re-reading old finals
             for (let i = e.resultIndex; i < e.results.length; i++) {
                 const transcript = e.results[i][0].transcript;
                 if (e.results[i].isFinal) {
-                    newFinal += transcript + ' ';
+                    currentFinal += transcript + ' ';
                 } else {
                     interim += transcript;
                 }
             }
-            // Append any newly finalized text to our accumulated buffer
-            if (newFinal) {
-                accumulatedFinalText += newFinal;
+
+            // Android Duplication Bug Fix: Detect if Speech engine is throwing the entire sentence payload into the new final
+            if (currentFinal) {
+                const normCurrent = currentFinal.trim().toLowerCase();
+                const normProcessed = processedFinals.trim().toLowerCase();
+                
+                if (normProcessed && normCurrent.startsWith(normProcessed)) {
+                    processedFinals = currentFinal; // Overwrite duplicate history
+                } else {
+                    processedFinals += currentFinal; // Standard desktop append
+                }
             }
-            // Display: base text + all finalized text so far + current interim
-            const separator = baseText && (accumulatedFinalText || interim) ? ' ' : '';
-            textarea.value = baseText + separator + accumulatedFinalText + interim;
+
+            // Same bug check for interim results
+            let displayInterim = interim;
+            if (interim) {
+                const normInterim = interim.trim().toLowerCase();
+                const normProcessed = processedFinals.trim().toLowerCase();
+                
+                if (normProcessed && normInterim.startsWith(normProcessed)) {
+                    displayInterim = interim.substring(normProcessed.length).trim();
+                }
+            }
+
+            // Display: base text + properly deduplicated finalized text + sanitized interim
+            const mainSep = baseText && (processedFinals || displayInterim) ? ' ' : '';
+            const intSep = processedFinals && displayInterim && !processedFinals.endsWith(' ') ? ' ' : '';
+            textarea.value = baseText + mainSep + processedFinals + intSep + displayInterim;
             
             // Pulse waveform
             if (waveform) {
