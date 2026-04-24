@@ -4,6 +4,14 @@
  */
 
 const HealthChatbot = {
+    // Internal HTML escaper for user-supplied data embedded in bot responses
+    _escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        const d = document.createElement('div');
+        d.textContent = String(text);
+        return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    },
+
     SYMPTOM_CONDITIONS: {
         'fever': ['Common Cold', 'Influenza', 'Viral Fever', 'Dengue', 'Malaria', 'COVID-19', 'Typhoid'],
         'headache': ['Migraine', 'Tension Headache', 'Sinusitis', 'Hypertension', 'Eye Strain'],
@@ -112,7 +120,7 @@ const HealthChatbot = {
 
         if (!data.name) {
             data.name = message.replace(/\b\w/g, c => c.toUpperCase());
-            return `Thanks, <strong>${data.name}</strong>! 📞 Please provide your <strong>phone number</strong>:`;
+            return `Thanks, <strong>${this._escapeHtml(data.name)}</strong>! 📞 Please provide your <strong>phone number</strong>:`;
         }
 
         if (!data.phone) {
@@ -162,11 +170,11 @@ const HealthChatbot = {
             return '✅ <strong>Appointment Booked Successfully!</strong><br><br>' +
                 '📋 <strong>Appointment Summary:</strong><br>' +
                 '━━━━━━━━━━━━━━━━━━━━━━<br>' +
-                `👤 <strong>Patient:</strong> ${data.name}<br>` +
-                `📞 <strong>Phone:</strong> ${data.phone}<br>` +
-                `📅 <strong>Date:</strong> ${data.date}<br>` +
-                `⏰ <strong>Time:</strong> ${data.time}<br>` +
-                `💬 <strong>Reason:</strong> ${data.reason}<br>` +
+                `👤 <strong>Patient:</strong> ${this._escapeHtml(data.name)}<br>` +
+                `📞 <strong>Phone:</strong> ${this._escapeHtml(data.phone)}<br>` +
+                `📅 <strong>Date:</strong> ${this._escapeHtml(data.date)}<br>` +
+                `⏰ <strong>Time:</strong> ${this._escapeHtml(data.time)}<br>` +
+                `💬 <strong>Reason:</strong> ${this._escapeHtml(data.reason)}<br>` +
                 '━━━━━━━━━━━━━━━━━━━━━━<br><br>' +
                 '📌 <em>Please arrive 15 minutes early with your ID and any previous medical records.</em><br><br>' +
                 'Need anything else? Type <strong>"help"</strong> to see options.';
@@ -267,11 +275,12 @@ const HealthChatbot = {
         if (lower.includes('tomorrow')) { const d = new Date(today); d.setDate(d.getDate() + 1); return this._formatDate(d); }
         if (lower.includes('day after')) { const d = new Date(today); d.setDate(d.getDate() + 2); return this._formatDate(d); }
 
-        const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+        // FIX: JS getDay() returns 0=Sunday, 1=Monday, ... 6=Saturday
+        const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
         for (let i = 0; i < days.length; i++) {
             if (lower.includes(days[i])) {
-                const current = today.getDay();
-                const target = (i + 1) % 7;
+                const current = today.getDay(); // 0=Sun, 1=Mon, ... 6=Sat
+                const target = i;
                 let ahead = target - current;
                 if (ahead <= 0) ahead += 7;
                 const d = new Date(today);

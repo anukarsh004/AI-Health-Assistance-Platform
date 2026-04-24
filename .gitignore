@@ -13,3 +13,5 @@ Thumbs.db
 
 # Node (if added later)
 node_modules/
+# Added by code-review-graph
+.code-review-graph/

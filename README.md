@@ -4,14 +4,17 @@ Full-stack AI-Powered Health Assistance Platform with Supabase backend and Postg
 
 ## Features
 
-- **Dashboard** — Real-time overview with patient stats and revenue
+- **Dashboard** — Real-time overview with patient stats, revenue, and weekly activity chart
 - **Patient Management** — Full CRUD with search (stored in PostgreSQL)
 - **AI Consultation** — Speech-to-text + NLP-powered medical entity extraction
-- **Billing & Invoices** — Invoice generation with payment tracking
+- **Billing & Invoices** — Invoice generation with payment tracking & printable tax invoices
 - **AI Chatbot** — Symptom checker, appointment booking, health advice
 - **Appointments** — Schedule, confirm, and manage appointments
-- **Reports** — View consultation reports
-- **Authentication** — Supabase Auth (email + password)
+- **Reports & Analytics** — Interactive charts (consultation trends, diagnosis breakdown, status distribution) + data tables
+- **PDF Generation** — Professional prescriptions & tax invoices (print-ready)
+- **Multi-Language** — English / Hindi (i18n) support across all pages
+- **Doctor Profile** — Customizable doctor profile and clinic settings (persisted to Supabase)
+- **Authentication** — Supabase Auth (email + password) with Row Level Security
 
 ## Tech Stack
 
@@ -20,8 +23,11 @@ Full-stack AI-Powered Health Assistance Platform with Supabase backend and Postg
 | **Frontend** | HTML5, CSS3, Vanilla JavaScript |
 | **Backend** | Supabase (PostgreSQL + REST API + Auth) |
 | **Database** | PostgreSQL (Supabase hosted) |
+| **Charts** | Chart.js 4.x |
 | **NLP Engine** | Custom JavaScript medical text processing |
 | **Speech** | Web Speech API |
+| **Fonts** | Inter, Outfit, Noto Sans Devanagari |
+| **Icons** | Font Awesome 6.x |
 | **Hosting** | Netlify (static) |
 
 ## Setup
@@ -34,7 +40,7 @@ Full-stack AI-Powered Health Assistance Platform with Supabase backend and Postg
 ### 2. Create Database Tables
 1. In Supabase Dashboard → **SQL Editor**
 2. Paste the contents of `supabase-schema.sql`
-3. Click **Run** — this creates all tables, policies, and triggers
+3. Click **Run** — this creates all tables, RLS policies, indexes, and triggers
 
 ### 3. Configure the App
 1. Go to Supabase → **Settings → API**
@@ -59,15 +65,28 @@ In Supabase Dashboard → **Authentication → Settings**:
 
 ```
 ├── index.html              # Main SPA shell
-├── css/style.css           # Design system (dark theme)
+├── css/style.css           # Design system (premium dark theme)
 ├── js/
 │   ├── supabase-config.js  # Supabase credentials
-│   ├── db.js               # Database layer (Supabase)
-│   ├── nlp-engine.js       # Medical NLP processing
-│   ├── chatbot.js          # AI chatbot logic
-│   ├── pages.js            # Page renderers
-│   └── app.js              # Router, auth, controllers
-├── supabase-schema.sql     # Database schema (run in Supabase)
+│   ├── i18n.js             # Internationalization (English/Hindi)
+│   ├── db.js               # Database layer (Supabase CRUD)
+│   ├── nlp-engine.js       # Medical NLP text processing
+│   ├── chatbot.js          # AI chatbot (symptom checker + booking)
+│   ├── pdf-generator.js    # Prescription & invoice PDF generation
+│   ├── pages.js            # Page renderers (UI templates)
+│   └── app.js              # Router, auth, charts, controllers
+├── supabase-schema.sql     # Database schema + RLS policies
 ├── netlify.toml            # Netlify config
 └── _redirects              # SPA routing
 ```
+
+## Security & Architecture
+
+- **Row Level Security (RLS)** — Every table is protected; authenticated doctors only see their own securely isolated data.
+- **XSS Prevention** — All dynamic content is aggressively sanitized via a custom `escapeHtml()` function that encodes all quotes (`"` and `'`) to prevent attribute injection payloads.
+- **Speech UI** — The Web Speech API implements interactive pulse animations to reassure users, with fallback handlers for non-supported browsers.
+- **Input Validation** — Client-side HTML form constraints + Database-level constraints are applied consistently.
+- **Error Sanitization** — Internal DB errors are sanitized locally to prevent technical system details from leaking to the UI.
+
+---
+*Built as a fully robust, production-grade template for independent medical practices.*
