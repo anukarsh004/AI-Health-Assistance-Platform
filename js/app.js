@@ -77,10 +77,7 @@ async function handleRoute() {
     if (!user && hash !== 'login' && hash !== 'register') { navigate('login'); return; }
     if (user && (hash === 'login' || hash === 'register' || hash === '')) { navigate('dashboard'); return; }
 
-    // Stop any active recording when navigating away from consultation
-    if (hash !== 'consultation' && isRecording) {
-        stopRecordingSilently();
-    }
+    // Routing logic
 
     let html = '';
     try {
@@ -89,8 +86,6 @@ async function handleRoute() {
         else if (hash === 'dashboard') html = await renderDashboardPage();
         else if (hash === 'patients') html = await renderPatientsPage();
         else if (hash.startsWith('patient/')) html = await renderPatientDetailPage(hash.split('/')[1]);
-        else if (hash === 'consultation') html = await renderConsultationPage();
-        else if (hash.startsWith('consultation/')) html = await renderConsultationDetailPage(hash.split('/')[1]);
         else if (hash === 'billing') html = await renderBillingPage();
         else if (hash === 'chatbot') html = renderChatbotPage();
         else if (hash === 'appointments') html = await renderAppointmentsPage();

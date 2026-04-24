@@ -68,7 +68,6 @@ function renderSidebar(active) {
     const items = [
         { id: 'dashboard', icon: 'fa-th-large', label: t('nav.dashboard') },
         { id: 'patients', icon: 'fa-users', label: t('nav.patients') },
-        { id: 'consultation', icon: 'fa-stethoscope', label: t('nav.consultation') },
         { id: 'billing', icon: 'fa-file-invoice-dollar', label: t('nav.billing') },
         { id: 'chatbot', icon: 'fa-robot', label: t('nav.chatbot') },
         { id: 'appointments', icon: 'fa-calendar-check', label: t('nav.appointments') },
@@ -121,8 +120,6 @@ async function renderDashboardPage() {
         <div class="page-header"><div><h1>${t('dash.title')}</h1><p>${t('dash.welcome')}</p></div></div>
         <div class="stats-grid">
             <div class="stat-card teal"><div class="stat-icon teal"><i class="fas fa-users"></i></div><div class="stat-value">${totalPatients}</div><div class="stat-label">${t('dash.totalPatients')}</div></div>
-            <div class="stat-card purple"><div class="stat-icon purple"><i class="fas fa-stethoscope"></i></div><div class="stat-value">${totalConsultations}</div><div class="stat-label">${t('dash.consultations')}</div></div>
-            <div class="stat-card blue"><div class="stat-icon blue"><i class="fas fa-calendar-day"></i></div><div class="stat-value">${todayConsultations}</div><div class="stat-label">${t('dash.todayVisits')}</div></div>
             <div class="stat-card purple"><div class="stat-icon purple"><i class="fas fa-clock"></i></div><div class="stat-value">${todayAppointments}</div><div class="stat-label">${t('dash.todayAppointments')}</div></div>
             <div class="stat-card amber"><div class="stat-icon amber"><i class="fas fa-file-invoice"></i></div><div class="stat-value">${pendingInvoices}</div><div class="stat-label">${t('dash.pendingInvoices')}</div></div>
             <div class="stat-card green"><div class="stat-icon green"><i class="fas fa-rupee-sign"></i></div><div class="stat-value">₹${Number(totalRevenue).toLocaleString()}</div><div class="stat-label">${t('dash.totalRevenue')}</div></div>
@@ -132,15 +129,7 @@ async function renderDashboardPage() {
             <div class="chart-container"><canvas id="dashboardChart"></canvas></div>
         </div>
         <div class="grid-2">
-            <div class="card"><div class="card-header"><h3 class="card-title">${t('dash.recentConsultations')}</h3></div>
-                ${recentCons.length ? `<div class="table-container"><table class="data-table"><thead><tr><th>${t('p.id')}</th><th>${t('c.patient')}</th><th>${t('c.status')}</th><th>${t('c.date')}</th></tr></thead><tbody>${(await Promise.all(recentCons.map(async c => {
-                    const p = c.patientId ? await PatientsDB.getById(c.patientId) : null;
-                    const name = p ? escapeHtml(p.firstName + ' ' + p.lastName) : 'Unknown';
-                    const statusCls = c.status === 'completed' ? 'success' : c.status === 'follow_up' ? 'warning' : 'info';
-                    return `<tr style="cursor:pointer" onclick="navigate('consultation/${c.id}')"><td>${escapeHtml(c.consultationId)}</td><td>${name}</td><td><span class="badge badge-${statusCls}">${escapeHtml(c.status)}</span></td><td>${new Date(c.date).toLocaleDateString()}</td></tr>`;
-                }))).join('')}</tbody></table></div>` : `<div class="empty-state"><i class="fas fa-clipboard-list"></i><p>${t('dash.noConsultations')}</p></div>`}
-            </div>
-            <div class="card"><div class="card-header"><h3 class="card-title">${t('dash.upcomingAppointments')}</h3></div>
+            <div class="card" style="grid-column: 1 / -1"><div class="card-header"><h3 class="card-title">${t('dash.upcomingAppointments')}</h3></div>
                 ${upcomingApts.length ? `<div class="table-container"><table class="data-table"><thead><tr><th>${t('a.patient')}</th><th>${t('a.date')}</th><th>${t('a.time')}</th><th>${t('a.status')}</th></tr></thead><tbody>${upcomingApts.map(a => {
                     const statusCls = a.status === 'confirmed' ? 'success' : 'info';
                     return `<tr><td>${escapeHtml(a.patientName)}</td><td>${escapeHtml(a.date)}</td><td>${escapeHtml(a.time)}</td><td><span class="badge badge-${statusCls}">${escapeHtml(a.status)}</span></td></tr>`;
