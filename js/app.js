@@ -87,7 +87,6 @@ async function handleRoute() {
         else if (hash === 'patients') html = await renderPatientsPage();
         else if (hash.startsWith('patient/')) html = await renderPatientDetailPage(hash.split('/')[1]);
         else if (hash === 'billing') html = await renderBillingPage();
-        else if (hash === 'chatbot') html = renderChatbotPage();
         else if (hash === 'appointments') html = await renderAppointmentsPage();
         else if (hash === 'reports') html = await renderReportsPage();
         else if (hash === 'settings') html = renderSettingsPage();

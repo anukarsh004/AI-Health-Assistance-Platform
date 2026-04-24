@@ -69,7 +69,6 @@ function renderSidebar(active) {
         { id: 'dashboard', icon: 'fa-th-large', label: t('nav.dashboard') },
         { id: 'patients', icon: 'fa-users', label: t('nav.patients') },
         { id: 'billing', icon: 'fa-file-invoice-dollar', label: t('nav.billing') },
-        { id: 'chatbot', icon: 'fa-robot', label: t('nav.chatbot') },
         { id: 'appointments', icon: 'fa-calendar-check', label: t('nav.appointments') },
         { id: 'reports', icon: 'fa-chart-bar', label: t('nav.reports') },
         { id: 'settings', icon: 'fa-cog', label: t('nav.settings') },
